@@ -3,7 +3,7 @@ import { ref, watch, onMounted } from 'vue'
 import { TheChessboard, type BoardApi, type BoardConfig, type Move, type Promotion } from 'vue3-chessboard'
 import 'vue3-chessboard/style.css'
 import '@fortawesome/fontawesome-free/css/all.css'
-import { initStockfish, makeEngineMove, getBestMove, getSkillLevel, getSearchDepth, sideToMove } from '../utils/logic'
+import { initStockfish, makeEngineMove, getBestMove, getEngineLevel, MAX_ENGINE_LEVEL, sideToMove } from '../utils/logic'
 import EngineSettings from './EngineSettings.vue'
 import { takeSelectedGame, type ExampleGame } from '../utils/examplegames'
 
@@ -39,8 +39,7 @@ watch(evalHidden, (hidden) => {
 });
 const autoPlay = ref(false);
 const showSettings = ref(false);
-const skillLevel = ref(getSkillLevel());
-const searchDepth = ref(getSearchDepth());
+const engineLevel = ref(getEngineLevel());
 const gameLabel = ref('');
 
 onMounted(async () => {
@@ -49,8 +48,7 @@ onMounted(async () => {
 
 const closeSettings = () => {
   showSettings.value = false;
-  skillLevel.value = getSkillLevel();
-  searchDepth.value = getSearchDepth();
+  engineLevel.value = getEngineLevel();
 };
 
 const onBoardCreated = (api: BoardApi) => {
@@ -180,7 +178,7 @@ const undoMove = async () => {
     <div class="board-header">
       <div class="info-group">
         <div class="engine-strength">
-          Strength:<br />{{ skillLevel }}/{{ searchDepth }}
+          Level:<br />{{ engineLevel }}/{{ MAX_ENGINE_LEVEL }}
         </div>
         <button
           type="button"
