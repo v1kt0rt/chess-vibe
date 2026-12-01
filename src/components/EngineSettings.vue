@@ -1,19 +1,22 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import '@fortawesome/fontawesome-free/css/all.css'
-import { setSkillLevel, setSearchDepth, getSkillLevel, getSearchDepth } from '../utils/logic'
+import {
+  setEngineLevel,
+  getEngineLevel,
+  MIN_ENGINE_LEVEL,
+  MAX_ENGINE_LEVEL,
+} from '../utils/logic'
 
 // Type-based emits: each key is an event name, the tuple lists its arguments
 const emit = defineEmits<{ close: [] }>()
 
-const skillLevelInput = ref(getSkillLevel())
-const searchDepthInput = ref(getSearchDepth())
+const levelInput = ref(getEngineLevel())
 
 const close = () => emit('close')
 
 const save = () => {
-  setSkillLevel(skillLevelInput.value)
-  setSearchDepth(searchDepthInput.value)
+  setEngineLevel(levelInput.value)
   close()
 }
 </script>
@@ -29,32 +32,21 @@ const save = () => {
       </div>
       <div class="dialog-body">
         <div class="setting-group">
-          <label for="skill-level">Skill Level: {{ skillLevelInput }}/20</label>
+          <label for="engine-level">Engine Level: {{ levelInput }}/{{ MAX_ENGINE_LEVEL }}</label>
           <input
-            id="skill-level"
-            v-model.number="skillLevelInput"
+            id="engine-level"
+            v-model.number="levelInput"
             type="range"
-            min="0"
-            max="20"
+            :min="MIN_ENGINE_LEVEL"
+            :max="MAX_ENGINE_LEVEL"
+            step="1"
             class="setting-slider"
           />
           <div class="slider-labels">
             <span>Weak</span>
             <span>Strong</span>
           </div>
-        </div>
-
-        <div class="setting-group">
-          <label for="search-depth">Search Depth: {{ searchDepthInput }}</label>
-          <input
-            id="search-depth"
-            v-model.number="searchDepthInput"
-            type="number"
-            min="1"
-            max="50"
-            class="setting-input"
-          />
-          <div class="input-hint">Higher = stronger but slower (1-50)</div>
+          <div class="input-hint">Higher levels play stronger but think longer</div>
         </div>
       </div>
       <div class="dialog-footer">
@@ -186,21 +178,6 @@ const save = () => {
   font-size: 0.8rem;
   color: #999;
   margin-top: 0.5rem;
-}
-
-.setting-input {
-  width: 100%;
-  padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 0.25rem;
-  font-size: 1rem;
-  box-sizing: border-box;
-}
-
-.setting-input:focus {
-  outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
 .input-hint {
