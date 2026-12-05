@@ -109,6 +109,13 @@ describe('getBestMove', () => {
     expect(FakeWorker.instance).toBe(engine)
   })
 
+  it("sends the level's skill and depth to the engine", () => {
+    logic.setEngineLevel(3)
+    logic.getBestMove(WHITE_FEN)
+    expect(engine.sent).toContain('setoption name Skill Level value 4')
+    expect(engine.sent.at(-1)).toBe('go depth 5')
+  })
+
   it('sends position and depth to the engine', () => {
     logic.getBestMove(WHITE_FEN, 8)
     expect(engine.sent).toContain(`position fen ${WHITE_FEN}`)
@@ -137,5 +144,59 @@ describe('getBestMove', () => {
       move: 'e7e5',
       evaluation: { type: 'cp', value: -20, display: '-0.20' },
     })
+  })
+})
+
+describe('engine levels', () => {
+  let logic: typeof import('./logic')
+
+  beforeEach(async () => {
+    vi.resetModules() // fresh module state (default level) per test
+    logic = await import('./logic')
+  })
+
+  it('defines levels 1-10 that get stronger with each level', () => {
+    expect(logic.MIN_ENGINE_LEVEL).toBe(1)
+    expect(logic.MAX_ENGINE_LEVEL).toBe(10)
+    expect(logic.ENGINE_LEVELS[0]).toEqual({ skill: 0, depth: 1 })
+    expect(logic.ENGINE_LEVELS[9]).toEqual({ skill: 20, depth: 22 })
+    for (let i = 1; i < logic.ENGINE_LEVELS.length; i++) {
+      expect(logic.ENGINE_LEVELS[i].skill).toBeGreaterThan(logic.ENGINE_LEVELS[i - 1].skill)
+      expect(logic.ENGINE_LEVELS[i].depth).toBeGreaterThan(logic.ENGINE_LEVELS[i - 1].depth)
+    }
+  })
+
+  it('defaults to the strongest level', () => {
+    expect(logic.getEngineLevel()).toBe(10)
+    expect(logic.getEngineLevelSettings()).toEqual({ skill: 20, depth: 22 })
+  })
+
+  it('accepts a whole number in range', () => {
+    logic.setEngineLevel(4)
+    expect(logic.getEngineLevel()).toBe(4)
+    expect(logic.getEngineLevelSettings()).toEqual({ skill: 7, depth: 7 })
+  })
+
+  it('rounds fractional values', () => {
+    logic.setEngineLevel(6.6)
+    expect(logic.getEngineLevel()).toBe(7)
+  })
+
+  it('clamps values outside 1-10', () => {
+    logic.setEngineLevel(0)
+    expect(logic.getEngineLevel()).toBe(1)
+    logic.setEngineLevel(-5)
+    expect(logic.getEngineLevel()).toBe(1)
+    logic.setEngineLevel(99)
+    expect(logic.getEngineLevel()).toBe(10)
+  })
+
+  it('ignores NaN and keeps the previous level', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    logic.setEngineLevel(3)
+    logic.setEngineLevel(NaN)
+    expect(logic.getEngineLevel()).toBe(3)
+    logic.setEngineLevel(Infinity)
+    expect(logic.getEngineLevel()).toBe(3)
   })
 })

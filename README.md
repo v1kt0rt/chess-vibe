@@ -29,6 +29,29 @@ npm run dev -- --host
 ```
 Check ip-address of the wifi adapter with ipconfig.
 
+## Example Games
+
+The start page lists example games loaded from a Google Sheet (`src/utils/googleSheets.ts`). Each row uses these columns:
+
+- `label`: the game's name
+- `fen`: the starting position (rows without a FEN are skipped)
+- `description`: an optional 1–2 sentence description, shown under the name on the start page only
+
+Pressing a game's play button opens it on the chessboard page.
+
+## Engine Level
+
+The computer opponent is [Stockfish](https://stockfishchess.org/) running in a web worker. Its strength is set with a single **Level 1–10** slider in the engine settings dialog (gear button); the current level is shown above the board. The default is level 10.
+
+Stockfish has no standard 1–10 scale. Like other chess apps (Lichess uses levels 1–8), this app pairs Stockfish's `Skill Level` option (0–20) with a search depth for each level. Stockfish picks its move at about depth Skill Level + 1, so the depth grows together with the skill:
+
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Skill Level | 0 | 2 | 4 | 7 | 9 | 11 | 13 | 16 | 18 | 20 |
+| Search depth | 1 | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 18 | 22 |
+
+The table is `ENGINE_LEVELS` in `src/utils/logic.ts`. Higher levels play stronger but take longer per move.
+
 ## Testing
 
 Unit tests use [Vitest](https://vitest.dev/) and live next to the code (`*.test.ts`).
