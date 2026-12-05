@@ -3,7 +3,7 @@ description: "General guidelines for the chess-vibe project"
 ---
 # README updates
 
-- Ensure the README is comprehensive and up-to-date about functionality and features.
+- Ensure the README is comprehensive and up-to-date about build-related activies and project structure.
 
 # UX Design Guidelines
 
